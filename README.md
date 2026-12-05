@@ -25,24 +25,35 @@ A lightweight, native macOS clipboard history picker built in Swift + AppKit, br
 brew install --cask vohoangankhanh/tap/clipcast
 ```
 
-### 2. npm / npx
+### 2. One-Line Terminal Installer (`curl`)
+```bash
+curl -fsSL https://raw.githubusercontent.com/vohoangankhanh/ClipCast/main/install.sh | zsh
+```
+
+### 3. npm / npx
 ```bash
 npx clipcast-mac
 ```
 
-### 3. GitHub Releases (`.dmg` / `.zip`)
-Download `ClipCast-<version>-universal.dmg` (or `.zip`) from the **Releases** page, drag `ClipCast.app` into `/Applications`, and if macOS Gatekeeper warns on an ad-hoc signed build, run:
+### 4. Nix Flake (macOS)
+```bash
+nix profile install github:vohoangankhanh/ClipCast
+```
+
+### 5. GitHub Releases (`.dmg` / `.zip`)
+Download `ClipCast-<version>-universal.dmg` (or `.zip`) from the [Releases](https://github.com/vohoangankhanh/ClipCast/releases) page, drag `ClipCast.app` into `/Applications`, and if macOS Gatekeeper warns on an ad-hoc signed build, run:
 ```bash
 xattr -cr /Applications/ClipCast.app
 ```
 
-### 4. Build from Source
+### 6. Build from Source (or MacPorts)
 ```bash
 git clone https://github.com/vohoangankhanh/ClipCast.git ClipCast
 cd ClipCast
 ./build.sh
 open /Applications/ClipCast.app
 ```
+A MacPorts template is also available at `packaging/macports/Portfile`.
 
 To build universal release artifacts (`.zip`, `.dmg`, `SHA256SUMS.txt` in `dist/`):
 ```bash
@@ -63,4 +74,4 @@ Pushing a tag `v*` (e.g. `git tag v1.0.0 && git push origin v1.0.0`) automatical
 
 Optional repository secrets to also auto-publish to Homebrew Tap and npm:
 - `HOMEBREW_TAP_TOKEN`: GitHub PAT with `contents:write` access to `<owner>/homebrew-tap`
-- `NPM_TOKEN`: npm Automation token for `npm publish --access public`
+- `NPM_TOKEN`: npm Token (or configure **Trusted Publisher (OIDC)** on npmjs.com for `release.yml`)

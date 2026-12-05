@@ -1,0 +1,25 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+
+github.setup        vohoangankhanh ClipCast 1.0.0 v
+revision            0
+categories          aqua sysutils
+platforms           {darwin >= 21}
+license             MIT
+maintainers         {vohoangankhanh @vohoangankhanh} openmaintainer
+description         Raycast & macOS 26-27 style clipboard history picker
+long_description    ClipCast brings a native Swift/AppKit floating clipboard history \
+                    picker with Cmd+Space -> Cmd+4 and Cmd+Shift+V shortcuts to macOS 12+.
+
+use_configure       no
+use_xcode           yes
+
+build {
+    system -W ${worksrcpath} "./build.sh --release ${version}"
+}
+
+destroot {
+    copy ${worksrcpath}/build/ClipCast.app ${destroot}${applications_dir}/ClipCast.app
+}
