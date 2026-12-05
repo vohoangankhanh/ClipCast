@@ -7,7 +7,7 @@
     "darwin"
   ],
   "bin": {
-    "clipcast": "./bin/cli.js"
+    "clipcast": "bin/cli.js"
   },
   "keywords": [
     "macos",

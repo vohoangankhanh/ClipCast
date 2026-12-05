@@ -131,21 +131,21 @@ jobs:
       - name: Sync npm metadata and publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_VERSION: ${{ needs.release-github.outputs.version }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then
             echo "NPM_TOKEN secret is not set; skipping npm publish."
             exit 0
           fi
-          VERSION="${{ needs.release-github.outputs.version }}"
           node -e '
             const fs = require("fs");
             const p = "npm/package.json";
             const pkg = JSON.parse(fs.readFileSync(p, "utf8"));
-            pkg.version = process.env.VERSION;
-            pkg.repository = { type: "git", url: `https://github.com/${process.env.GITHUB_REPOSITORY}.git` };
+            pkg.version = process.env.RELEASE_VERSION;
+            pkg.repository = { type: "git", url: `git+https://github.com/${process.env.GITHUB_REPOSITORY}.git` };
             pkg.homepage = `https://github.com/${process.env.GITHUB_REPOSITORY}`;
             fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + "\n");
-          ' VERSION="$VERSION"
+          '
           cp README.md npm/README.md
           cp LICENSE npm/LICENSE
           cd npm
