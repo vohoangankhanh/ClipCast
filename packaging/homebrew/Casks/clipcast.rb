@@ -7,7 +7,7 @@ cask "clipcast" do
   desc "Raycast & macOS 26-27 style clipboard history picker (Cmd+Space -> Cmd+4)"
   homepage "https://github.com/OWNER/ClipCast"
 
-  depends_on macos: ">= :monterey"
+  depends_on macos: :monterey
 
   app "ClipCast.app"
 
