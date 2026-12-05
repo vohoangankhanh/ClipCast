@@ -13,6 +13,10 @@ description         Raycast & macOS 26-27 style clipboard history picker
 long_description    ClipCast brings a native Swift/AppKit floating clipboard history \
                     picker with Cmd+Space -> Cmd+4 and Cmd+Shift+V shortcuts to macOS 12+.
 
+checksums          rmd160  ef12f5bf4779a50af5a3d13424b925b4c6c7a142 \
+                    sha256  be2d2f74978638cb8949054e95f6045fa53c8bd901badaba67edf726b5081e12 \
+                    size    25588
+
 use_configure       no
 use_xcode           yes
 
