@@ -384,7 +384,8 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate, NSTableViewDat
         removeKeyMonitor()
         panel.orderOut(nil)
         isVisible = false
-        if restoreFocus, let prev = previousApp, prev.bundleIdentifier != Bundle.main.bundleIdentifier {
+        if restoreFocus, let prev = previousApp, !prev.isTerminated,
+           prev.bundleIdentifier != Bundle.main.bundleIdentifier {
             prev.activate(options: [.activateIgnoringOtherApps])
         }
     }
@@ -577,6 +578,20 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate, NSTableViewDat
             if event.keyCode == 36 || event.keyCode == 76 {
                 let copyOnly = flags.contains(.command) || flags.contains(.shift)
                 self.activateSelectedItem(autoPaste: !copyOnly)
+                return nil
+            }
+
+            // Redirect printable typing to searchField if user clicked tableView/preview
+            if flags.intersection([.command, .control, .option]).isEmpty,
+               self.searchField.currentEditor() == nil,
+               let chars = event.characters, !chars.isEmpty,
+               let scalar = chars.unicodeScalars.first,
+               scalar.value >= 32, scalar.value != 127,
+               !(0xF700...0xF8FF).contains(scalar.value) {
+                self.panel.makeFirstResponder(self.searchField)
+                if let editor = self.searchField.currentEditor() as? NSTextView {
+                    editor.insertText(chars, replacementRange: editor.selectedRange())
+                }
                 return nil
             }
 

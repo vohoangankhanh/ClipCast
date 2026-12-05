@@ -22,6 +22,9 @@
               sha256 = "sha256-P6iP+pqfUEvMJbOR1h2GXaCNZw1eJeHQLys+Ae+7EBs=";
             };
             nativeBuildInputs = [ pkgs.unzip ];
+            sourceRoot = ".";
+            dontConfigure = true;
+            dontBuild = true;
             unpackPhase = ''
               unzip -q "$src"
             '';

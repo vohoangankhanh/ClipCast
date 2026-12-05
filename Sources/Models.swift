@@ -1,4 +1,5 @@
 import Cocoa
+import CryptoKit
 
 enum ClipKind: String, Codable, CaseIterable {
     case text
@@ -31,6 +32,7 @@ struct ClipItem: Codable, Identifiable, Equatable {
     var kind: ClipKind
     var text: String?
     var imageFileName: String?
+    var imageHash: String?
     var imageWidth: Int?
     var imageHeight: Int?
     var filePaths: [String]?
@@ -66,7 +68,7 @@ struct ClipItem: Codable, Identifiable, Equatable {
         case .text, .link, .color:
             return "t:\(text ?? "")"
         case .image:
-            return "i:\(imageFileName ?? id.uuidString)"
+            return "i:\(imageHash ?? imageFileName ?? id.uuidString)"
         case .file:
             return "f:\((filePaths ?? []).joined(separator: "|"))"
         }
@@ -142,6 +144,7 @@ final class ClipStore {
                 kind: .file,
                 text: paths.joined(separator: "\n"),
                 imageFileName: nil,
+                imageHash: nil,
                 imageWidth: nil,
                 imageHeight: nil,
                 filePaths: paths,
@@ -171,6 +174,7 @@ final class ClipStore {
                 kind: kind,
                 text: str,
                 imageFileName: nil,
+                imageHash: nil,
                 imageWidth: nil,
                 imageHeight: nil,
                 filePaths: nil,
@@ -187,11 +191,23 @@ final class ClipStore {
         if let imageData = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff),
            let bitmap = NSBitmapImageRep(data: imageData),
            let pngData = bitmap.representation(using: .png, properties: [:]) {
-            // Avoid capturing duplicate consecutive identical image bytes
-            if let top = items.first, top.kind == .image,
-               let topName = top.imageFileName,
-               let existingData = try? Data(contentsOf: imageURL(for: topName)),
-               existingData == pngData {
+            let hash = SHA256.hash(data: pngData).map { String(format: "%02x", $0) }.joined()
+            if items.contains(where: { $0.kind == .image && $0.imageHash == hash }) {
+                let promoted = ClipItem(
+                    id: UUID(),
+                    kind: .image,
+                    text: nil,
+                    imageFileName: nil,
+                    imageHash: hash,
+                    imageWidth: bitmap.pixelsWide,
+                    imageHeight: bitmap.pixelsHigh,
+                    filePaths: nil,
+                    sourceAppName: appName,
+                    sourceAppBundleID: bundleID,
+                    createdAt: Date(),
+                    isPinned: false
+                )
+                insertOrPromote(promoted)
                 return
             }
 
@@ -208,6 +224,7 @@ final class ClipStore {
                 kind: .image,
                 text: nil,
                 imageFileName: fileName,
+                imageHash: hash,
                 imageWidth: bitmap.pixelsWide,
                 imageHeight: bitmap.pixelsHigh,
                 filePaths: nil,
@@ -250,6 +267,7 @@ final class ClipStore {
         guard let idx = items.firstIndex(where: { $0.id == id }) else { return }
         let removed = items.remove(at: idx)
         if let fileName = removed.imageFileName {
+            imageCache.removeObject(forKey: fileName as NSString)
             try? FileManager.default.removeItem(at: imageURL(for: fileName))
         }
         scheduleSave()
@@ -260,6 +278,7 @@ final class ClipStore {
         let toRemove = items.filter { !$0.isPinned }
         for item in toRemove {
             if let fileName = item.imageFileName {
+                imageCache.removeObject(forKey: fileName as NSString)
                 try? FileManager.default.removeItem(at: imageURL(for: fileName))
             }
         }
@@ -307,6 +326,7 @@ final class ClipStore {
                 kept.append(item)
                 unpinnedCount += 1
             } else if let img = item.imageFileName {
+                imageCache.removeObject(forKey: img as NSString)
                 try? FileManager.default.removeItem(at: imageURL(for: img))
             }
         }
@@ -315,20 +335,25 @@ final class ClipStore {
 
     private func scheduleSave() {
         saveWorkItem?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            self?.saveNow()
+        let snapshot = items
+        let fileURL = historyFile
+        let work = DispatchWorkItem {
+            Self.writeSnapshot(snapshot, to: fileURL)
         }
         saveWorkItem = work
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.4, execute: work)
     }
 
     func saveNow() {
-        let snapshot = items
+        Self.writeSnapshot(items, to: historyFile)
+    }
+
+    private static func writeSnapshot(_ snapshot: [ClipItem], to fileURL: URL) {
         do {
             let encoder = JSONEncoder()
             encoder.dateEncodingStrategy = .iso8601
             let data = try encoder.encode(snapshot)
-            try data.write(to: historyFile, options: .atomic)
+            try data.write(to: fileURL, options: .atomic)
         } catch {
             // Ignore write errors silently
         }

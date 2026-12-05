@@ -17,7 +17,7 @@ use_configure       no
 use_xcode           yes
 
 build {
-    system -W ${worksrcpath} "./build.sh --release ${version}"
+    system -W ${worksrcpath} "./build.sh --bundle-only ${version}"
 }
 
 destroot {

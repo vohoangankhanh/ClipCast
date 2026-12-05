@@ -13,6 +13,10 @@ if [[ "${1:-}" == "--release" ]]; then
   MODE="release"
   VERSION="${2:-1.0.0}"
   VERSION="${VERSION#v}"
+elif [[ "${1:-}" == "--bundle-only" ]]; then
+  MODE="bundle"
+  VERSION="${2:-1.0.0}"
+  VERSION="${VERSION#v}"
 fi
 
 SOURCES=(
@@ -155,6 +159,8 @@ if [[ "$MODE" == "release" ]]; then
 
   echo "Release artifacts created in: $DIST_DIR"
   ls -lh "$DIST_DIR"
+elif [[ "$MODE" == "bundle" ]]; then
+  echo "Built bundle: $BUILD_DIR/ClipCast.app"
 else
   pkill -x ClipCast >/dev/null 2>&1 || true
   rm -rf "$APP_BUNDLE"
