@@ -1,0 +1,22 @@
+{
+  "name": "clipcast-mac",
+  "version": "1.0.0",
+  "description": "Install ClipCast (Raycast & macOS 26-27 style clipboard history picker for macOS 12+)",
+  "license": "MIT",
+  "os": [
+    "darwin"
+  ],
+  "bin": {
+    "clipcast": "./bin/cli.js"
+  },
+  "keywords": [
+    "macos",
+    "clipboard",
+    "raycast",
+    "spotlight",
+    "productivity"
+  ],
+  "engines": {
+    "node": ">=16"
+  }
+}
