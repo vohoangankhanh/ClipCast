@@ -3,7 +3,7 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        vohoangankhanh ClipCast 1.0.0 v
+github.setup        vohoangankhanh ClipCast 1.0.1 v
 revision            0
 categories          aqua sysutils
 platforms           {darwin >= 21}

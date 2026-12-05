@@ -13,13 +13,13 @@
     {
       packages = forAllSystems (pkgs:
         let
-          version = "1.0.0";
+          version = "1.0.1";
           clipcast = pkgs.stdenvNoCC.mkDerivation {
             pname = "clipcast";
             inherit version;
             src = pkgs.fetchurl {
               url = "https://github.com/vohoangankhanh/ClipCast/releases/download/v${version}/ClipCast-${version}-universal.zip";
-              sha256 = "sha256-P6iP+pqfUEvMJbOR1h2GXaCNZw1eJeHQLys+Ae+7EBs=";
+              sha256 = "sha256-qElum+m1AvY7Wk4B3vYh/jSx05FQEsVNy8atbgz8EKY=";
             };
             nativeBuildInputs = [ pkgs.unzip ];
             sourceRoot = ".";
